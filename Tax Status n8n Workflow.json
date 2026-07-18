@@ -1,0 +1,323 @@
+{
+  "name": "Tax Status n8n Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Tax Payment Status",
+        "formDescription": "Structuring Staff Tax Payment based on Their Salary",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name"
+            },
+            {
+              "fieldLabel": "Last Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Salary Range",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "#200k-#500k"
+                  },
+                  {
+                    "option": "#500k-#1million"
+                  },
+                  {
+                    "option": ">#1 million"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "f1dd79f3-1052-426f-9251-e0ba8e569da5",
+      "name": "On form submission",
+      "webhookId": "2be97a91-74ca-432d-9bf8-3c61a6f6ebf2"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1eCp01ptBXbw7RdYjDbI8bpd3AqRZuOPpA6Tce5IVc94",
+          "mode": "list",
+          "cachedResultName": "Sheyi n8n File",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eCp01ptBXbw7RdYjDbI8bpd3AqRZuOPpA6Tce5IVc94/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1090613320,
+          "mode": "list",
+          "cachedResultName": "Tax Status",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eCp01ptBXbw7RdYjDbI8bpd3AqRZuOPpA6Tce5IVc94/edit#gid=1090613320"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $json['First Name'] }}",
+            "Last Name": "={{ $json['Last Name'] }}",
+            "Email": "={{ $json.Email }}",
+            "Salary Range": "={{ $json['Salary Range'] }}",
+            "Tax status": "={{ $json['Salary Range'] > '#500K' ? \"Pay Tax\" : \"No Tax\" }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Salary Range",
+              "displayName": "Salary Range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tax status",
+              "displayName": "Tax status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        -64
+      ],
+      "id": "17c91aa2-200a-4f30-90bd-c17f084627ef",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ssmZhJ59cjsnztZr",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('On form submission').item.json['Salary Range'] }}",
+                    "rightValue": ">200k",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2899548c-6294-4532-8a17-28dd09e16a5e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d578d6fe-e951-4d22-876c-9a9ac93fdef9",
+                    "leftValue": "={{ $('On form submission').item.json['Salary Range'] }}",
+                    "rightValue": "<200k",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        128,
+        -64
+      ],
+      "id": "783eba3d-6c43-4617-bc5c-cfe11aade3ea",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append or update row in sheet').item.json.Email }}",
+        "subject": "Tax Status",
+        "emailType": "text",
+        "message": "=Dear {{ $('Append or update row in sheet').item.json['First Name'] }},\n\nWe are pleased to inform you that based on your salary structure, you will be paying tax.\n\nThank you very much for bearing with us.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -144
+      ],
+      "id": "602a3754-376d-44e1-a498-257fac22bee1",
+      "name": "Send a message",
+      "webhookId": "6c7539f0-b003-43e8-b505-80b3400c3b40",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QO24h9iJ3e82GJII",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append or update row in sheet').item.json.Email }}",
+        "subject": "=Tax Status",
+        "emailType": "text",
+        "message": "=Dear  {{ $('Append or update row in sheet').item.json['First Name'] }},\n\nBase on your salary structure, you wontbe paying Tax.\n\nThank you",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        80
+      ],
+      "id": "23321f33-3412-47ba-9cca-475c4e85ab7f",
+      "name": "Send a message1",
+      "webhookId": "d363c04e-11ee-438f-bf3c-4c237ee0fa9f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QO24h9iJ3e82GJII",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7f44d87e-5345-4055-a1cc-7d9756c86b00",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f9c2beab19a9da477618cf88765c8bb1d1b598d6dcb7b4bf599c51e71e067e6"
+  },
+  "nodeGroups": [],
+  "id": "ylBeZ5atdIlplmdP",
+  "tags": []
+}
